@@ -17,6 +17,8 @@
   inputs.throttle, sehingga mudah diganti nanti oleh head pose & volume.
 - Mengubah mekanik game jadi time attack: 30 detik, 1 nyawa (tabrak = game over),
   top score tersimpan di localStorage.
+- Membuat gambaran game (TopDown) dengan bantuan AI
+  
 
 ## Minggu 3 (4–10 Des 2026) — _(isi)_
 
