@@ -16,7 +16,7 @@ _(sisipkan GIF demo di sini)_
 
 | Nama | NIM | ID GitHub | Pembagian Tugas |
 |---|---|---|---|
-| Bima Aryaseta | 123140177 | _(isi)_ | Semua modul (individu) |
+| Bima Aryaseta | 123140177 | Bimaaryseta-123140177 | Semua modul (individu) |
 
 ---
 
@@ -29,17 +29,6 @@ _(sisipkan GIF demo di sini)_
 5. **Bunyikan suara** ("vroom", teriak, dll.) — semakin keras, motor semakin kencang.
 6. Hindari rintangan. Tabrak = kecepatan turun.
 
-## Cara Menjalankan Lokal (untuk developer)
-
-Karena kamera & mikrofon butuh `localhost` atau HTTPS (bukan `file://`), jalankan server statis:
-
-```bash
-# dari folder proyek
-python -m http.server 8000
-# lalu buka http://localhost:8000
-```
-
-Tidak ada dependensi build. Library MediaPipe dimuat dari CDN.
 
 ---
 
@@ -47,9 +36,9 @@ Tidak ada dependensi build. Library MediaPipe dimuat dari CDN.
 
 | No | Efek | Jenis | Pemicu | Teknologi |
 |---|---|---|---|---|
-| 1 | Motor membelok kiri/kanan | Visual (landmark) | Head roll (kepala miring) | MediaPipe Face Landmarker |
-| 2 | Helm AR menempel & ikut miring | Visual (landmark) | Posisi + roll kepala | MediaPipe + canvas overlay |
-| 3 | Kecepatan motor bertambah | Visual bereaksi ke audio | Volume suara (semakin keras semakin kencang) | Web Audio API (AnalyserNode) |
+| 1 | Motor membelok kiri/kanan | Visual (landmark) | Head roll (kepala miring) |  |
+| 2 | Helm AR menempel & ikut miring | Visual (landmark) | Posisi + roll kepala |  |
+| 3 | Kecepatan motor bertambah | Visual bereaksi ke audio | Volume suara (semakin keras semakin kencang) | ) |
 | 4 | Rintangan & tabrakan (game) | Interaksi | Belok (kepala) untuk menghindar | Canvas 2D |
 
 Keterangan syarat TOR:
@@ -62,64 +51,7 @@ Keterangan syarat TOR:
 
 ## Rancangan Pipeline
 
-```
-                    +-------------------+
-                    |  getUserMedia     |
-                    |  (webcam + mic)   |
-                    +---------+---------+
-                              |
-              +---------------+----------------+
-              |                                |
-    +---------v---------+             +--------v----------+
-    |  MediaPipe Face    |             |  Web Audio API    |
-    |  Landmarker (CPU)  |             |  AnalyserNode     |
-    +---------+---------+             +--------+----------+
-              |                                |
-      roll (sudut kepala)             RMS volume (0..1)
-              |                                |
-              v                                v
-    +---------+---------+             +--------+----------+
-    |  steering (kiri/-) |             |  throttle (gas)   |
-    |  + helm AR overlay |             |  kecepatan motor  |
-    +---------+---------+             +--------+----------+
-              |                                |
-              +--------------+-----------------+
-                             |
-                             v
-              +------------------------------+
-              |  Game Loop (track.js)        |
-              |  - gerak motor (x)           |
-              |  - scroll jalan              |
-              |  - spawn & gerak obstacle    |
-              |  - collision                 |
-              +--------------+---------------+
-                             |
-                             v
-              +------------------------------+
-              |  Render (canvas utama + PiP) |
-              |  + HUD (skor, FPS, latensi)  |
-              +--------------+---------------+
-                             |
-                             v
-              +------------------------------+
-              |  MediaRecorder (rekam)       |
-              |  canvas + mic -> video       |
-              +------------------------------+
-```
 
-**Alasan rancangan:**
-1. _Head pose_ dipilih sebagai pengendali belok karena MediaPipe Face Landmarker memberi
-   matriks transformasi wajah secara langsung, sehingga sudut kemiringan kepala (roll) bisa
-   dibaca stabil tanpa deteksi objek tambahan.
-2. _Volume suara_ dipilih sebagai gas karena AnalyserNode menghitung RMS tiap frame dengan
-   ringan (CPU), cocok untuk real-time, dan membuat interaksi "semakin keras semakin kencang"
-   terasa natural.
-3. _Dua canvas_ (game + PiP) dipisah supaya game loop dan overlay wajah tidak saling ganggu;
-   keduanya digabung saat direkam.
-4. _Semua berjalan di sisi klien (CPU)_ — tidak ada data video/audio dikirim ke server,
-   sesuai prinsip privasi dan agar performa tetap tinggi.
-
-_(tulis ulang bagian ini dengan bahasamu sendiri — ini yang ditanya saat showcase)_
 
 ---
 
@@ -135,20 +67,15 @@ _(isi setelah diukur)_
 
 ## Keterbatasan
 
-- Wajah harus menghadap kamera; menoleh jauh bisa membuat steering tidak stabil.
-- Pencahayaan redup dapat menurunkan akurasi landmark.
-- Volume latar yang bising ikut memengaruhi throttle (gas).
+
 
 ## Bagian yang Dibantu AI
 
-- Boilerplate game 2D (track.js) dan integrasi MediaPipe/Audio dibuat dengan bantuan AI
-  (opencode), lalu ditinjau dan dipahami ulang oleh penulis.
-- Ide interaksi, pemetaan pemicu, dan rancangan pipeline disusun sendiri.
+
 
 ## Sumber Aset
 
-- MediaPipe Tasks Vision (via CDN) — lisensi Apache 2.0.
-- _(isi sumber aset gambar/suara lain, jika ada)_
+
 
 ## Logbook
 
