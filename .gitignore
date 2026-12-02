@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Log
+*.log
+
+# Node (kalau nanti pakai npm)
+node_modules/

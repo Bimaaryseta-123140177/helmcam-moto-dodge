@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HelmCam: Moto Dodge</title>
+<style>
+  body {
+    margin: 0;
+    background: #1a1a2e;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #eee;
+  }
+  h1 { font-size: 18px; margin: 12px 0 4px; }
+  p.hint { font-size: 13px; color: #aaa; margin: 0 0 10px; text-align: center; }
+  canvas { background: #000; border: 2px solid #333; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>HelmCam: Moto Dodge</h1>
+  <p class="hint">
+    <span id="hint">SPASI mulai &nbsp;|&nbsp; ← → belok &nbsp;|&nbsp; ↑ gas &nbsp;|&nbsp; R mulai ulang</span>
+  </p>
+  <canvas id="game" width="480" height="640"></canvas>
+
+  <!-- PiP wajah (helmet cam) — diisi nanti oleh capture.js + landmark.js -->
+  <video id="cam" autoplay playsinline muted style="display:none"></video>
+  <canvas id="camOverlay" width="160" height="120" style="display:none"></canvas>
+
+  <script src="src/track.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
