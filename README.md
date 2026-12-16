@@ -68,9 +68,9 @@ Karena akses kamera & mikrofon (`getUserMedia`) hanya diizinkan browser pada `lo
 
 | No | Efek | Jenis | Pemicu | Teknologi |
 |---|---|---|---|---|
-| 1 | Motor membelok kiri/kanan | Visual (landmark) | Head roll (kepala miring) |  |
-| 2 | Helm AR menempel & ikut miring | Visual (landmark) | Posisi + roll kepala |  |
-| 3 | Kecepatan motor bertambah | Visual bereaksi ke audio | Volume suara (semakin keras semakin kencang) | ) |
+| 1 | Motor membelok kiri/kanan | Visual (landmark) | Head roll (kepala miring) | MediaPipe Face Landmarker |
+| 2 | Helm AR menempel & ikut miring | Visual (landmark) | Posisi + roll kepala | MediaPipe + Canvas 2D (`assets/helmet.png`) |
+| 3 | Kecepatan motor bertambah + suara mesin | Audio & visual | Volume suara (semakin keras semakin kencang) | Web Audio API (`AnalyserNode` + `OscillatorNode`) |
 | 4 | Rintangan & tabrakan (game) | Interaksi | Belok (kepala) untuk menghindar | Canvas 2D |
 
 Keterangan syarat TOR:
@@ -82,6 +82,56 @@ Keterangan syarat TOR:
 ---
 
 ## Rancangan Pipeline
+
+```
+                    +-------------------+
+                    |  getUserMedia     |
+                    |  (webcam + mic)   |
+                    +---------+---------+
+                              |
+              +---------------+----------------+
+              |                                |
+    +---------v---------+             +--------v----------+
+    |  MediaPipe Face   |             |  Web Audio API    |
+    |  Landmarker (CPU) |             |  AnalyserNode     |
+    +---------+---------+             +--------+----------+
+              |                                |
+      roll (sudut kepala)             RMS volume (0..1)
+              |                                |
+              v                                v
+    +---------+---------+             +--------+----------+
+    |  steering (-1..1) |             |  throttle (0..1)  |
+    |  + helm AR (PiP)  |             |  + synth mesin    |
+    +---------+---------+             +--------+----------+
+              |                                |
+              +---------------+----------------+
+                              |
+                              v
+              +------------------------------+
+              |  Game Loop (track.js)        |
+              |  - gerak motor (x)           |
+              |  - scroll jalan & rintangan  |
+              |  - collision & skor          |
+              +--------------+---------------+
+                             |
+                             v
+              +------------------------------+
+              |  Render (canvas utama + PiP) |
+              |  + HUD (waktu, skor, FPS)    |
+              +--------------+---------------+
+                             |
+                             v
+              +------------------------------+
+              |  MediaRecorder (recorder.js) |
+              |  canvas komposit + audio     |
+              +------------------------------+
+```
+
+**Alasan rancangan:**
+1. **Head roll sebagai pengendali belok:** MediaPipe Face Landmarker memberikan matriks transformasi wajah (`facialTransformationMatrixes`) dan titik landmark mata (`33` & `263`), sehingga sudut kemiringan kepala dapat dibaca stabil dengan *deadzone* (4°) untuk meredam getaran kecil.
+2. **Volume RMS sebagai gas:** `AnalyserNode` menghitung RMS sinyal mikrofon tiap frame secara ringan di CPU, sehingga interaksi "semakin keras suara semakin kencang motor" terasa natural.
+3. **Pemisahan modul & dua canvas:** Logika game (`src/track.js`) dibuat terpisah dari sensor (`capture.js`, `landmark.js`, `audio.js`), dan canvas utama dipisah dari canvas PiP wajah (`#camOverlay`), lalu digabung saat direkam di `src/recorder.js`.
+4. **Pemrosesan sisi klien:** Seluruh pemrosesan video/audio berjalan langsung di browser pengguna tanpa mengirim data ke server, menjaga privasi sekaligus mempertahankan FPS tinggi.
 
 
 
@@ -99,13 +149,22 @@ _(isi setelah diukur)_
 
 ## Keterbatasan
 
-
+- Wajah harus menghadap kamera; menoleh terlalu jauh dapat membuat deteksi *head roll* kurang stabil.
+- Pencahayaan ruangan yang redup menurunkan akurasi deteksi landmark wajah.
+- Suara latar yang bising dapat memengaruhi nilai gas (*throttle*), sehingga perlu tombol **Kalibrasi** dan slider sensitivitas mic.
 
 ## Bagian yang Dibantu AI
+
+- Implementasi modul akuisisi (`src/capture.js`), integrasi MediaPipe & helm AR (`src/landmark.js`), analisis audio & synth mesin (`src/audio.js`), perekam video sinkron (`src/recorder.js`), serta penyempurnaan UI/dokumentasi dibantu oleh AI dan ditinjau ulang oleh penulis.
+- Ide interaksi, pemetaan pemicu efek, dan rancangan pipeline disusun oleh penulis.
 
 
 
 ## Sumber Aset
+
+- **MediaPipe Tasks Vision** (`@mediapipe/tasks-vision`, via CDN jsDelivr) — lisensi Apache 2.0.
+- **Gambar Helm AR (`assets/helmet.png`)** — aset gambar helm balap untuk overlay pada PiP kamera.
+- **Suara Mesin & SFX** — disintesis secara real-time menggunakan Web Audio API (`OscillatorNode` + `BiquadFilterNode`).
 
 
 
