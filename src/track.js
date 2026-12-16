@@ -154,6 +154,28 @@ const Track = (() => {
 
     for (const o of obstacles) drawObstacle(ctx, o);
     drawMotorcycle(ctx, player.x, player.y, player.lean);
+
+    // Efek visual garis kecepatan saat gas audio tinggi
+    if (state === "playing" && player.speed > 45) {
+      const intensity = Math.min(1, (player.speed - 45) / (MAX_SPEED - 45));
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.12 + intensity * 0.35).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      const lineLen = 18 + intensity * 34;
+      const baseOffset = (distance * 6) % 120;
+      for (let i = 0; i < 6; i++) {
+        const y = ((i * 110 + baseOffset) % (H + 80)) - 40;
+        const xLeft = ROAD_L + 10 + (i % 2) * 14;
+        const xRight = ROAD_R - 10 - (i % 2) * 14;
+        ctx.beginPath();
+        ctx.moveTo(xLeft, y);
+        ctx.lineTo(xLeft, y + lineLen);
+        ctx.moveTo(xRight, y + 35);
+        ctx.lineTo(xRight, y + 35 + lineLen);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   function drawObstacle(ctx, o) {
@@ -212,24 +234,31 @@ const Track = (() => {
     ctx.restore();
   }
 
-  /** Gambar HUD: waktu, skor, top score, FPS. */
-  function drawHUD(ctx, fps) {
+  /** Gambar HUD: waktu, skor, top score, kecepatan, FPS, dan latensi. */
+  function drawHUD(ctx, fps, latencyMs = null) {
     ctx.fillStyle = "rgba(0,0,0,0.55)";
     ctx.fillRect(0, 0, W, 46);
     ctx.fillStyle = "#0f0";
-    ctx.font = "bold 16px Consolas";
+    ctx.font = "bold 15px Consolas";
     ctx.textAlign = "left";
     ctx.fillText("WAKTU: " + timeLeft.toFixed(1) + "s", 12, 20);
     ctx.fillText("SKOR: " + Math.floor(score), 12, 38);
     ctx.textAlign = "center";
     ctx.fillText("TOP: " + Math.floor(topScore), W / 2, 20);
+    ctx.fillStyle = "#ffe066";
+    ctx.fillText(Math.round(player.speed) + " km/h", W / 2, 38);
+    ctx.fillStyle = "#0f0";
     ctx.textAlign = "right";
     ctx.fillText("FPS: " + Math.round(fps), W - 12, 20);
+    if (latencyMs !== null && latencyMs > 0) {
+      ctx.fillStyle = "#80deea";
+      ctx.fillText("LAT: " + Math.round(latencyMs) + "ms", W - 12, 38);
+    }
     ctx.textAlign = "left";
   }
 
   /** Gambar layar idle / game over / selesai di tengah. */
-  function drawOverlay(ctx) {
+  function drawOverlay(ctx, startHint) {
     if (state === "playing") return;
 
     ctx.fillStyle = "rgba(0,0,0,0.6)";
@@ -243,7 +272,7 @@ const Track = (() => {
       ctx.fillText("HELMCAM: MOTO DODGE", W / 2, H / 2 - 40);
       ctx.font = "18px 'Segoe UI'";
       ctx.fillText("30 detik · 1 nyawa", W / 2, H / 2);
-      ctx.fillText("Tekan SPASI / ↑ untuk mulai", W / 2, H / 2 + 40);
+      ctx.fillText(startHint || "Tekan SPASI / ↑ untuk mulai", W / 2, H / 2 + 40);
     } else if (state === "gameover") {
       ctx.font = "bold 36px 'Segoe UI'";
       ctx.fillStyle = "#ff5252";
@@ -253,7 +282,7 @@ const Track = (() => {
       ctx.fillText("Skor: " + Math.floor(score), W / 2, H / 2 + 10);
       ctx.font = "16px 'Segoe UI'";
       ctx.fillText("TOP: " + Math.floor(topScore), W / 2, H / 2 + 40);
-      ctx.fillText("Tekan R untuk main lagi", W / 2, H / 2 + 75);
+      ctx.fillText("Tekan R atau klik Main Lagi", W / 2, H / 2 + 75);
     } else if (state === "finished") {
       ctx.font = "bold 36px 'Segoe UI'";
       ctx.fillStyle = "#69f0ae";
@@ -263,7 +292,7 @@ const Track = (() => {
       ctx.fillText("Skor: " + Math.floor(score), W / 2, H / 2 + 10);
       ctx.font = "16px 'Segoe UI'";
       ctx.fillText("TOP: " + Math.floor(topScore), W / 2, H / 2 + 40);
-      ctx.fillText("Tekan R untuk main lagi", W / 2, H / 2 + 75);
+      ctx.fillText("Tekan R atau klik Main Lagi", W / 2, H / 2 + 75);
     }
 
     ctx.textAlign = "left";

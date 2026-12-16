@@ -5,32 +5,222 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HelmCam: Moto Dodge</title>
 <style>
+  * { box-sizing: border-box; }
   body {
     margin: 0;
+    padding: 12px;
     background: #1a1a2e;
     font-family: 'Segoe UI', sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     color: #eee;
+    gap: 8px;
   }
-  h1 { font-size: 18px; margin: 12px 0 4px; }
-  p.hint { font-size: 13px; color: #aaa; margin: 0 0 10px; text-align: center; }
-  canvas { background: #000; border: 2px solid #333; border-radius: 8px; }
+  h1 { font-size: 20px; margin: 4px 0 0; }
+  p.hint { font-size: 13px; color: #bbb; margin: 0; text-align: center; }
+
+  .stage {
+    position: relative;
+    width: 480px;
+    max-width: 100%;
+    aspect-ratio: 3 / 4;
+  }
+  #game {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 10px;
+  }
+  #camOverlay {
+    position: absolute;
+    right: 2.08%;
+    bottom: 1.56%;
+    width: 30.83%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border: 2px solid #00e5ff;
+    border-radius: 8px;
+    background: #121222;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+
+  .panel {
+    width: 480px;
+    max-width: 100%;
+    background: #23233b;
+    border: 1px solid #353558;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button {
+    border: 1px solid #45456d;
+    background: #2e2e4d;
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) { background: #3b3b63; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: #d81b60; border-color: #f06292; }
+  button.primary:hover:not(:disabled) { background: #c2185b; }
+  button.active { background: #00796b; border-color: #26a69a; }
+  button.recording { background: #c62828; border-color: #ff5252; }
+
+  .status {
+    font-size: 12px;
+    color: #cfd8dc;
+    line-height: 1.4;
+  }
+  .status.error { color: #ff8a80; }
+
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    font-size: 12px;
+  }
+  .metric {
+    background: #18182b;
+    border-radius: 6px;
+    padding: 5px 7px;
+  }
+  .metric .label { color: #9fa8da; font-size: 10px; display: block; }
+  .metric .value { font-family: Consolas, monospace; font-weight: 700; color: #fff; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #cfd8dc;
+  }
+  .slider-row input[type="range"] { flex: 1; accent-color: #00e5ff; }
+  .meter-track {
+    width: 90px;
+    height: 8px;
+    background: #141424;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #00e676, #ffea00, #ff5252);
+    transition: width 0.06s linear;
+  }
+
+  .rec-preview {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rec-preview.visible { display: flex; }
+  .rec-preview video {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #45456d;
+    background: #000;
+  }
+  .rec-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+  .btn-download {
+    background: #00897b;
+    color: #fff;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .btn-download:hover { background: #00796b; }
 </style>
 </head>
 <body>
   <h1>HelmCam: Moto Dodge</h1>
   <p class="hint">
-    <span id="hint">SPASI mulai &nbsp;|&nbsp; ← → belok &nbsp;|&nbsp; ↑ gas &nbsp;|&nbsp; R mulai ulang</span>
+    <span id="hint">Aktifkan Kamera &amp; Mic · Miringkan kepala untuk belok · Bersuara untuk gas · SPASI mulai</span>
   </p>
-  <canvas id="game" width="480" height="640"></canvas>
 
-  <!-- PiP wajah (helmet cam) — diisi nanti oleh capture.js + landmark.js -->
-  <video id="cam" autoplay playsinline muted style="display:none"></video>
-  <canvas id="camOverlay" width="160" height="120" style="display:none"></canvas>
+  <div class="stage">
+    <canvas id="game" width="480" height="640"></canvas>
+    <video id="cam" autoplay playsinline muted style="display:none"></video>
+    <canvas id="camOverlay" width="160" height="120" style="display:none"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="controls">
+      <button id="btnSensor" class="primary">Aktifkan Kamera &amp; Mic</button>
+      <button id="btnStart">Mulai Game</button>
+      <button id="btnCalibrate" disabled>Kalibrasi</button>
+      <button id="btnRecord">Rekam Video</button>
+      <button id="btnMode">Mode: Keyboard</button>
+      <button id="btnMute">Mesin: ON</button>
+    </div>
+
+    <div id="statusText" class="status">
+      Mode keyboard aktif sebagai cadangan. Klik <strong>Aktifkan Kamera &amp; Mic</strong> untuk kontrol kepala + suara &amp; helm AR.
+    </div>
+
+    <div class="telemetry">
+      <div class="metric">
+        <span class="label">HEAD ROLL</span>
+        <span class="value" id="valRoll">0.0°</span>
+      </div>
+      <div class="metric">
+        <span class="label">GAS AUDIO</span>
+        <span class="value" id="valGas">0%</span>
+      </div>
+      <div class="metric">
+        <span class="label">FPS</span>
+        <span class="value" id="valFps">60</span>
+      </div>
+      <div class="metric">
+        <span class="label">LATENSI AR</span>
+        <span class="value" id="valLat">- ms</span>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <label for="sensitivity">Sensitivitas Mic:</label>
+      <input id="sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.0">
+      <div class="meter-track" title="Level volume suara">
+        <div id="barGas" class="meter-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recPreview" class="panel rec-preview">
+    <div class="rec-actions">
+      <span id="recInfo">Hasil rekaman siap diputar</span>
+      <a id="recDownload" class="btn-download" href="#" download>Unduh Video</a>
+    </div>
+    <video id="recVideo" controls playsinline></video>
+  </div>
 
   <script src="src/track.js"></script>
+  <script src="src/capture.js"></script>
+  <script src="src/landmark.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/recorder.js"></script>
   <script src="src/main.js"></script>
 </body>
 </html>

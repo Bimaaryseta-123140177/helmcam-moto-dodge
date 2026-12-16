@@ -1,7 +1,7 @@
 # HelmCam: Moto Dodge
 
-> **URL Aplikasi:** _(isi setelah deploy, letakkan di baris paling atas)_  
-> contoh: `https://<username>.github.io/helmcam-moto-dodge`
+> **Cara Menjalankan:** Aplikasi dijalankan secara lokal melalui server HTTP statis (`localhost`), tanpa perlu proses build atau instalasi dependensi npm/Python.  
+> Lihat bagian [Cara Instal & Menjalankan Lokal](#cara-instal--menjalankan-lokal) di bawah.
 
 **HelmCam: Moto Dodge** adalah aplikasi filter interaktif berbasis browser. Kamu mengendarai
 motor di jalan 2D dari tampilan atas: **miringkan kepala untuk membelok**, **bunyikan suara
@@ -16,19 +16,51 @@ _(sisipkan GIF demo di sini)_
 
 | Nama | NIM | ID GitHub | Pembagian Tugas |
 |---|---|---|---|
-| Bima Aryaseta | 123140177 | Bimaaryseta-123140177 | Semua modul (individu) |
+| Bima Aryaseta | 123140177 | `Bimaaryseta-123140177` | Semua modul (individu) |
 
 ---
 
 ## Cara Pakai (untuk pengguna)
 
-1. Buka URL aplikasi (HTTPS) di browser desktop (Chrome/Edge disarankan).
-2. Izinkan akses **kamera** dan **mikrofon**.
-3. Posisikan wajah menghadap kamera.
-4. **Miringkan kepala** kiri/kanan untuk membelok.
-5. **Bunyikan suara** ("vroom", teriak, dll.) — semakin keras, motor semakin kencang.
-6. Hindari rintangan. Tabrak = kecepatan turun.
+1. Jalankan server lokal lalu buka `http://localhost:8000` di browser desktop (Chrome/Edge disarankan).
+2. Klik **Aktifkan Kamera & Mic**, lalu izinkan akses **kamera** dan **mikrofon**.
+3. Posisikan wajah menghadap kamera (klik **Kalibrasi** jika perlu menormalkan posisi kepala & kebisingan ruangan).
+4. Klik **Mulai Game** (atau tekan `SPASI`).
+5. **Miringkan kepala** kiri/kanan untuk membelok, dan **bunyikan suara** ("vroom", teriak, dll.) — semakin keras, motor semakin kencang.
+6. Hindari rintangan selama 30 detik (1 nyawa: tabrak = Game Over).
+7. Klik **Rekam Video** sebelum/saat bermain untuk merekam video + suara secara sinkron, lalu klik **Stop Rekam** untuk memutar preview dan mengunduhnya.
 
+## Cara Instal & Menjalankan Lokal
+
+Karena akses kamera & mikrofon (`getUserMedia`) hanya diizinkan browser pada `localhost` atau HTTPS (bukan `file://`), jalankan aplikasi menggunakan server statis lokal:
+
+### Prasyarat
+- Browser modern (Google Chrome / Microsoft Edge disarankan).
+- Webcam dan mikrofon aktif.
+- **Python 3** (atau **Node.js**) untuk menjalankan server HTTP lokal, serta koneksi internet (untuk memuat library MediaPipe Tasks Vision dari CDN).
+
+### Langkah Instalasi & Menjalankan
+
+1. **Clone repositori** (atau unduh & ekstrak folder proyek):
+   ```bash
+   git clone https://github.com/Bimaaryseta-123140177/helmcam-moto-dodge.git
+   cd helmcam-moto-dodge
+   ```
+
+2. **Jalankan server HTTP lokal** (pilih salah satu):
+   - **Menggunakan Python:**
+     ```bash
+     python -m http.server 8000
+     ```
+   - **Atau menggunakan Node.js (`npx`):**
+     ```bash
+     npx serve -l 8000
+     ```
+
+3. **Buka aplikasi di browser:**
+   Akses `http://localhost:8000` melalui Chrome atau Edge.
+
+> Tidak ada dependensi build (`npm install` / `pip install`). Library MediaPipe Tasks Vision dimuat langsung dari CDN saat tombol **Aktifkan Kamera & Mic** ditekan.
 
 ---
 
