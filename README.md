@@ -139,11 +139,9 @@ Keterangan syarat TOR:
 
 ## Evaluasi Performa
 
-_(isi setelah diukur)_
-
-| Perangkat | FPS rata-rata | Latensi (gerak -> efek) |
+| Perangkat | FPS rata-rata | Latensi (deteksi AR) |
 |---|---|---|
-| _(isi)_ | _(isi)_ | _(isi)_ |
+| Laptop Windows (Browser Desktop, CPU) | 53–56 FPS | 17–18 ms |
 
 ---
 
