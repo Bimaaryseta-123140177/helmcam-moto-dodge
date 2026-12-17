@@ -8,7 +8,6 @@ motor di jalan 2D dari tampilan atas: **miringkan kepala untuk membelok**, **bun
 (semakin keras semakin kencang)** untuk gas, dan hindari rintangan. Wajah pemain tampil di
 pojok layar sebagai "helmet cam" dengan helm AR yang ikut miring mengikuti kepala.
 
-_(sisipkan GIF demo di sini)_
 
 ---
 
@@ -141,7 +140,7 @@ Keterangan syarat TOR:
 
 | Perangkat | FPS rata-rata | Latensi (deteksi AR) |
 |---|---|---|
-| Laptop Windows (Browser Desktop, CPU) | 53–56 FPS | 17–18 ms |
+| Laptop Windows - R5 5600H VEGA 7 (Browser Version 159.0.8154.58 (Official Build) (64-bit)) | 56 FPS | 17,5 ms |
 
 ---
 
@@ -161,7 +160,7 @@ Keterangan syarat TOR:
 ## Sumber Aset
 
 - **MediaPipe Tasks Vision** (`@mediapipe/tasks-vision`, via CDN jsDelivr) — lisensi Apache 2.0.
-- **Gambar Helm AR (`assets/helmet.png`)** — aset gambar helm balap untuk overlay pada PiP kamera.
+- **Gambar Helm AR (`https://pin.it/OrzpQiA81`)** — aset gambar helm balap untuk overlay pada PiP kamera.
 - **Suara Mesin & SFX** — disintesis secara real-time menggunakan Web Audio API (`OscillatorNode` + `BiquadFilterNode`).
 
 
