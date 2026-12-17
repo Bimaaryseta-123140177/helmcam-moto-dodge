@@ -1,8 +1,5 @@
 # HelmCam: Moto Dodge
 
-> **Cara Menjalankan:** Aplikasi dijalankan secara lokal melalui server HTTP statis (`localhost`), tanpa perlu proses build atau instalasi dependensi npm/Python.  
-> Lihat bagian [Cara Instal & Menjalankan Lokal](#cara-instal--menjalankan-lokal) di bawah.
-
 **HelmCam: Moto Dodge** adalah aplikasi filter interaktif berbasis browser. Kamu mengendarai
 motor di jalan 2D dari tampilan atas: **miringkan kepala untuk membelok**, **bunyikan suara
 (semakin keras semakin kencang)** untuk gas, dan hindari rintangan. Wajah pemain tampil di
