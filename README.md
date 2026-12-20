@@ -4,8 +4,7 @@
 motor di jalan 2D dari tampilan atas: **miringkan kepala untuk membelok**, **bunyikan suara
 (semakin keras semakin kencang)** untuk gas, dan hindari rintangan. Wajah pemain tampil di
 pojok layar sebagai "helmet cam" dengan helm AR yang ikut miring mengikuti kepala.
-
-
+![Demo HelmCam: Moto Dodge](assets/https://github.com/Bimaaryseta-123140177/helmcam-moto-dodge/blob/main/assets/helmcam-moto-dodge-2026-12-17T12-16-57-ezgif.com-video-to-gif-converter.gif)
 ---
 
 ## Identitas
